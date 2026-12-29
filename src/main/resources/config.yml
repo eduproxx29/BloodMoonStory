@@ -22,7 +22,7 @@ boss-arena:
 
 golem-spawn:
   x: -868
-  y: 120
+  y: 70
   z: 246
 
 active: false
