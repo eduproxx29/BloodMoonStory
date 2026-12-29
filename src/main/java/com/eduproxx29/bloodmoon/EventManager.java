@@ -278,6 +278,14 @@ public class EventManager implements Listener {
         ));
     }
 
+   @EventHandler
+    public void onPlayerSleep(org.bukkit.event.player.PlayerBedEnterEvent event) {
+        if (isActive()) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§c§l[TORMENTA] §7No puedes dormir mientras la Tormenta de Ceniza esté activa.");
+        }
+    }
+
     public World getEventWorld() {
         return Bukkit.getWorld(plugin.getConfig().getString("world", "world"));
     }
