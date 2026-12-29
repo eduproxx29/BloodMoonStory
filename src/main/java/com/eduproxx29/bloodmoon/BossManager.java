@@ -118,9 +118,10 @@ public class BossManager implements Listener {
             setScale(g, 2.0);
         });
 
+        world.strikeLightningEffect(golemLoc);
+        world.spawnParticle(Particle.CLOUD, golemLoc.clone().add(0, 1, 0), 40, 1.5, 0.5, 1.5, 0.05);
         world.strikeLightningEffect(arenaLoc);
         Bukkit.broadcast(Component.text("§4§l[DÍA 7] §c¡Se ha alzado la Torre del Desierto y el Rey Zombie ha renacido! Encuentren el 10° libro en la torre y despierten al Gólem."));
-
         startKingAbilities();
     }
 
