@@ -1,0 +1,11 @@
+name: BloodMoonStory
+version: 1.0.0
+main: com.eduproxx29.bloodmoon.BloodMoonPlugin
+api-version: '1.21'
+author: EDUPROXX29
+description: Evento de 7 dias de Luna Roja con las 10 Cronicas, Rey Zombie y Golem Berserker.
+commands:
+  apocalipsis:
+    description: Control del evento de la Luna Roja
+    usage: /apocalipsis <prologo|drop|dia7|libro|stop|status>
+    permission: bloodmoon.admin
