@@ -12,7 +12,9 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerBedEnterEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -81,7 +83,11 @@ public class EventManager implements Listener {
 
                     int superHour = plugin.getConfig().getInt("schedule.super-drop-hour", 21);
                     int superMin = plugin.getConfig().getInt("schedule.super-drop-minute", 0);
-                    if (now.getHour() == superHour && now.getMinute() == superMin && !nowStr.equals(day7Str)) {
+                    boolean isSuperDropTime = (now.getHour() == 15 || now.getHour() == superHour)
+                            && now.getMinute() == superMin
+                            && !nowStr.equals(day7Str);
+
+                    if (isSuperDropTime) {
                         int nextBook = plugin.getConfig().getInt("next-book", 1);
                         if (nextBook <= 9) {
                             spawnSuperDrop(nextBook);
@@ -129,7 +135,7 @@ public class EventManager implements Listener {
             ));
         }
 
-        Bukkit.broadcast(Component.text("§8§l[TORMENTA DE CENIZA] §7Caerán suministros cada 30 min y un §6SuperDrop infestado §7cada noche a las 9:00 p. m."));
+        Bukkit.broadcast(Component.text("§8§l[TORMENTA DE CENIZA] §7Caerán suministros cada 30 min y un §6SuperDrop infestado §7cada día a las 3:00 p. m. y 9:00 p. m."));
     }
 
     public void stopEvent(boolean victory) {
@@ -141,7 +147,7 @@ public class EventManager implements Listener {
         day7Launched = false;
 
         World world = getEventWorld();
-       if (world != null) {
+        if (world != null) {
             world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
             world.setGameRule(GameRule.DO_WEATHER_CYCLE, true);
             world.setTime(1000L);
@@ -297,8 +303,8 @@ public class EventManager implements Listener {
         ));
     }
 
-   @EventHandler
-    public void onPlayerSleep(org.bukkit.event.player.PlayerBedEnterEvent event) {
+    @EventHandler
+    public void onPlayerSleep(PlayerBedEnterEvent event) {
         if (isActive()) {
             event.setCancelled(true);
             event.getPlayer().sendMessage("§c§l[TORMENTA] §7No puedes dormir mientras la Tormenta de Ceniza esté activa.");
