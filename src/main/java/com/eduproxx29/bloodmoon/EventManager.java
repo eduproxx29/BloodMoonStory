@@ -7,11 +7,12 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -58,23 +59,19 @@ public class EventManager implements Listener {
                 LocalDateTime now = LocalDateTime.now(zone);
                 String nowStr = now.format(formatter);
 
-                // Evitar ejecutar dos veces en el mismo minuto
                 if (nowStr.equals(lastMinuteChecked)) return;
                 lastMinuteChecked = nowStr;
 
                 String startStr = plugin.getConfig().getString("schedule.start", "2027-01-04 21:00");
                 String day7Str = plugin.getConfig().getString("schedule.day7", "2027-01-10 21:00");
 
-                // 1. Inicio automático del evento (Prólogo / Coloso)
                 if (!isActive() && !prologoLaunched && nowStr.equals(startStr)) {
                     prologoLaunched = true;
                     bossManager.spawnColossus();
-                    Bukkit.broadcast(Component.text("§4§l[EVENTO] §c¡Es la hora! El Coloso ha llegado al pueblo."));
+                    Bukkit.broadcast(Component.text("§8§l[TORMENTA] §7¡Es la hora! El Coloso ha llegado al pueblo."));
                 }
 
-                // 2. Si el evento ya está activo:
                 if (isActive()) {
-                    // Drop normal cada X minutos (30 min por defecto)
                     int interval = plugin.getConfig().getInt("schedule.normal-drop-minutes", 30);
                     minutesSinceNormalDrop++;
                     if (minutesSinceNormalDrop >= interval) {
@@ -82,7 +79,6 @@ public class EventManager implements Listener {
                         spawnNormalDrop();
                     }
 
-                    // SuperDrop diario a las 21:00 con Libro + Miniboss de 5 bloques
                     int superHour = plugin.getConfig().getInt("schedule.super-drop-hour", 21);
                     int superMin = plugin.getConfig().getInt("schedule.super-drop-minute", 0);
                     if (now.getHour() == superHour && now.getMinute() == superMin && !nowStr.equals(day7Str)) {
@@ -94,7 +90,6 @@ public class EventManager implements Listener {
                         }
                     }
 
-                    // 3. Día 7 a las 21:00 -> Clímax Final
                     if (!day7Launched && nowStr.equals(day7Str)) {
                         day7Launched = true;
                         bossManager.startDay7Climax();
@@ -102,7 +97,6 @@ public class EventManager implements Listener {
                 }
             }
         };
-        // Revisa cada 20 segundos
         schedulerTask.runTaskTimer(plugin, 20L, 400L);
     }
 
@@ -127,15 +121,14 @@ public class EventManager implements Listener {
         }
 
         for (Player p : Bukkit.getOnlinePlayers()) {
-            applyNightVision(p);
             p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, 1.0f, 0.7f);
             p.showTitle(Title.title(
-                    Component.text("§4§lLUNA ROJA"),
-                    Component.text("§cLa sangre del Coloso apagó el sol. Sobrevive 7 días.")
+                    Component.text("§8§lTORMENTA DE CENIZA"),
+                    Component.text("§6La caída del Coloso desató la plaga. Sobrevive 7 días.")
             ));
         }
 
-        Bukkit.broadcast(Component.text("§4§l[LUNA ROJA] §7Caerán suministros cada 30 min y un §6SuperDrop + Miniboss §7cada noche a las 9:00 p. m."));
+        Bukkit.broadcast(Component.text("§8§l[TORMENTA DE CENIZA] §7Caerán suministros cada 30 min y un §6SuperDrop infestado §7cada noche a las 9:00 p. m."));
     }
 
     public void stopEvent(boolean victory) {
@@ -159,32 +152,14 @@ public class EventManager implements Listener {
             if (victory) {
                 p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
                 p.showTitle(Title.title(
-                        Component.text("§6§l¡AMANECER!"),
-                        Component.text("§eEl Rey Zombie ha caído. La maldición se ha roto.")
+                        Component.text("§6§l¡CIELOS DESPEJADOS!"),
+                        Component.text("§eEl Rey Zombie ha caído. La tormenta se ha disipado.")
                 ));
             }
         }
     }
 
-    public void applyNightVision(Player player) {
-        player.addPotionEffect(new PotionEffect(
-                PotionEffectType.NIGHT_VISION,
-                PotionEffect.INFINITE_DURATION,
-                0,
-                false,
-                false,
-                false
-        ));
-    }
-
-    @EventHandler
-    public void onPlayerJoin(PlayerJoinEvent event) {
-        if (isActive()) {
-            applyNightVision(event.getPlayer());
-        }
-    }
-
-   // Drop normal cada 30 min con mejor loot
+    // Drop normal cada 30 min
     public void spawnNormalDrop() {
         World world = getEventWorld();
         if (world == null) return;
@@ -203,10 +178,10 @@ public class EventManager implements Listener {
         if (block.getState() instanceof Chest chest) {
             Inventory inv = chest.getInventory();
             ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
-            sword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS, 3);
+            sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 3);
             ItemStack pick = new ItemStack(Material.DIAMOND_PICKAXE);
-            pick.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.EFFICIENCY, 3);
-            pick.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING, 2);
+            pick.addUnsafeEnchantment(Enchantment.EFFICIENCY, 3);
+            pick.addUnsafeEnchantment(Enchantment.UNBREAKING, 2);
 
             inv.addItem(sword);
             inv.addItem(pick);
@@ -222,7 +197,7 @@ public class EventManager implements Listener {
         ));
     }
 
-    // SuperDrop diario con Crónica + Loot épico + 2 Spawners de Zombies
+    // SuperDrop agresivo: 4 Spawners rápidos + Horda inmediata de 8 zombies equipados
     public void spawnSuperDrop(int bookNumber) {
         World world = getEventWorld();
         if (world == null) return;
@@ -243,13 +218,13 @@ public class EventManager implements Listener {
             inv.addItem(loreBooks.createBook(bookNumber));
 
             ItemStack nSword = new ItemStack(Material.NETHERITE_SWORD);
-            nSword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS, 5);
-            nSword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING, 3);
-            nSword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.FIRE_ASPECT, 2);
+            nSword.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
+            nSword.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+            nSword.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 2);
 
             ItemStack chestplate = new ItemStack(Material.DIAMOND_CHESTPLATE);
-            chestplate.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.PROTECTION, 4);
-            chestplate.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING, 3);
+            chestplate.addUnsafeEnchantment(Enchantment.PROTECTION, 4);
+            chestplate.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
 
             inv.addItem(nSword);
             inv.addItem(chestplate);
@@ -260,24 +235,49 @@ public class EventManager implements Listener {
             inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
         }
 
-        // Colocar 2 Spawners de Zombies rodeando el SuperDrop
-        int[][] offsets = {{3, 0}, {-3, 0}};
+        // 4 Spawners súper agresivos rodeando el cofre
+        int[][] offsets = {{3, 0}, {-3, 0}, {0, 3}, {0, -3}};
         for (int[] off : offsets) {
             Location sLoc = loc.clone().add(off[0], 0, off[1]);
             Block spawnerBlock = sLoc.getBlock();
             spawnerBlock.setType(Material.SPAWNER);
-            if (spawnerBlock.getState() instanceof org.bukkit.block.CreatureSpawner spawner) {
-                spawner.setSpawnedType(org.bukkit.entity.EntityType.ZOMBIE);
-                spawner.setDelay(40);
+            if (spawnerBlock.getState() instanceof CreatureSpawner spawner) {
+                spawner.setSpawnedType(EntityType.ZOMBIE);
+                spawner.setMinSpawnDelay(40);   // cada 2 segundos
+                spawner.setMaxSpawnDelay(100);  // máximo 5 segundos
+                spawner.setSpawnCount(4);       // 4 zombies por ronda
+                spawner.setMaxNearbyEntities(24);
+                spawner.setRequiredPlayerRange(32);
+                spawner.setDelay(20);
                 spawner.update();
             }
         }
 
+        // Horda inmediata de 8 zombies agresivos custodiando el cofre
+        for (int i = 0; i < 8; i++) {
+            double ox = (random.nextDouble() * 6) - 3;
+            double oz = (random.nextDouble() * 6) - 3;
+            world.spawn(loc.clone().add(ox, 0, oz), Zombie.class, mob -> {
+                mob.setAdult();
+                mob.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
+                mob.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 0, false, false));
+                AttributeInstance follow = mob.getAttribute(Attribute.FOLLOW_RANGE);
+                if (follow != null) follow.setBaseValue(48.0);
+                EntityEquipment eq = mob.getEquipment();
+                if (eq != null) {
+                    eq.setHelmet(new ItemStack(Material.IRON_HELMET));
+                    eq.setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
+                    eq.setItemInMainHand(new ItemStack(Material.IRON_SWORD));
+                }
+            });
+        }
+
         Bukkit.broadcast(Component.text(
-                "§6§l[SUPERDROP] §e¡Ha caído un §6SuperDrop con la Crónica #" + bookNumber +
-                " §erodeado de §4Spawners de Zombies §een §fX: " + x + " Y: " + y + " Z: " + z + "§e!"
+                "§6§l[SUPERDROP] §e¡Ha caído la §6Crónica #" + bookNumber +
+                " §erodeada de §44 Spawners y una horda de infectados §een §fX: " + x + " Y: " + y + " Z: " + z + "§e!"
         ));
     }
+
     public World getEventWorld() {
         return Bukkit.getWorld(plugin.getConfig().getString("world", "world"));
     }
