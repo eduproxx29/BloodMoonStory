@@ -4,9 +4,12 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -50,16 +53,20 @@ public class BossManager implements Listener {
         );
 
         world.spawn(loc, Zombie.class, z -> {
+            z.setAdult();
             z.customName(Component.text("§6§lColoso de la Plaga"));
             z.setCustomNameVisible(true);
             z.getPersistentDataContainer().set(roleKey, PersistentDataType.STRING, "COLOSSUS");
             setScale(z, 5.5);
-            setMaxHealth(z, 120.0);
-            equipGoldArmor(z);
+            setMaxHealth(z, 180.0);
+            setFollowRange(z, 64.0);
+            equipBossGear(z);
+            z.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1, false, false));
+            z.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
         });
 
         world.strikeLightningEffect(loc);
-        Bukkit.broadcast(Component.text("§6§l[ALERTA] §e¡Un gigante de 10 bloques con armadura de oro ha aparecido en el pueblo!"));
+        Bukkit.broadcast(Component.text("§6§l[ALERTA] §e¡Un gigante de 10 bloques con armadura de oro y espada de diamante ha aparecido en el pueblo!"));
     }
 
     public void startDay7Climax() {
@@ -78,14 +85,21 @@ public class BossManager implements Listener {
                 plugin.getConfig().getDouble("golem-spawn.z", 246)
         );
 
-        activeKing = world.spawn(arenaLoc, Zombie.class, z -> {
+        // Construir la Torre del Desierto en la base del Rey Zombie
+        buildDesertTower(arenaLoc);
+
+        activeKing = world.spawn(arenaLoc.clone().add(8, 0, 0), Zombie.class, z -> {
+            z.setAdult();
             z.customName(Component.text("§4§lRey Zombie"));
             z.setCustomNameVisible(true);
             z.getPersistentDataContainer().set(roleKey, PersistentDataType.STRING, "KING");
             setScale(z, 5.5);
             setMaxHealth(z, 1000.0);
-            equipGoldArmor(z);
+            setFollowRange(z, 64.0);
+            equipBossGear(z);
             z.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, PotionEffect.INFINITE_DURATION, 0, false, false));
+            z.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1, false, false));
+            z.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
         });
 
         if (bossBar != null) bossBar.removeAll();
@@ -105,9 +119,53 @@ public class BossManager implements Listener {
         });
 
         world.strikeLightningEffect(arenaLoc);
-        Bukkit.broadcast(Component.text("§4§l[DÍA 7] §c¡El Rey Zombie ha renacido y un Gólem cayó del cielo! Reúnan los 10 libros para despertar su modo Berserker."));
+        Bukkit.broadcast(Component.text("§4§l[DÍA 7] §c¡Se ha alzado la Torre del Desierto y el Rey Zombie ha renacido! Encuentren el 10° libro en la torre y despierten al Gólem."));
 
         startKingAbilities();
+    }
+
+    private void buildDesertTower(Location base) {
+        World w = base.getWorld();
+        if (w == null) return;
+        int bx = base.getBlockX();
+        int by = base.getBlockY();
+        int bz = base.getBlockZ();
+
+        int height = 12;
+        for (int y = 0; y <= height; y++) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    Block b = w.getBlockAt(bx + x, by + y, bz + z);
+                    boolean isWall = (Math.abs(x) == 3 || Math.abs(z) == 3);
+                    boolean isCorner = (Math.abs(x) == 3 && Math.abs(z) == 3);
+                    boolean isFloor = (y == 0 || y == height);
+
+                    if (isFloor) {
+                        b.setType(Material.CUT_SANDSTONE);
+                    } else if (isCorner) {
+                        b.setType(Material.RED_SANDSTONE);
+                    } else if (isWall) {
+                        if (y <= 2 && x == 0 && z == 3) {
+                            b.setType(Material.AIR); // Entrada sur
+                        } else {
+                            b.setType(Material.SANDSTONE);
+                        }
+                    } else {
+                        b.setType(Material.AIR);
+                    }
+                }
+            }
+        }
+
+        // Antorchas y cofre con el Libro #10 en el piso de la torre
+        w.getBlockAt(bx - 2, by + 2, bz - 2).setType(Material.SOUL_TORCH);
+        w.getBlockAt(bx + 2, by + 2, bz - 2).setType(Material.SOUL_TORCH);
+        Block chestBlock = w.getBlockAt(bx, by + 1, bz);
+        chestBlock.setType(Material.CHEST);
+        if (chestBlock.getState() instanceof Chest chest) {
+            chest.getInventory().addItem(loreBooks.createBook(10));
+            chest.getInventory().addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 2));
+        }
     }
 
     private void startKingAbilities() {
@@ -130,29 +188,32 @@ public class BossManager implements Listener {
 
                 ticks += 20;
 
+                // Cada 4 segundos: flechas de fuego
                 if (ticks % 80 == 0) {
-                    Player target = getNearestPlayer(activeKing.getLocation(), 45);
+                    Player target = getNearestPlayer(activeKing.getLocation(), 55);
                     if (target != null) {
                         Location eye = activeKing.getEyeLocation();
-                        Vector dir = target.getEyeLocation().toVector().subtract(eye.toVector()).normalize().multiply(1.8);
-                        Arrow arrow = activeKing.getWorld().spawnArrow(eye, dir, 1.8f, 4.0f);
+                        Vector dir = target.getEyeLocation().toVector().subtract(eye.toVector()).normalize().multiply(1.9);
+                        Arrow arrow = activeKing.getWorld().spawnArrow(eye, dir, 1.9f, 3.0f);
                         arrow.setFireTicks(200);
                         arrow.setShooter(activeKing);
                         activeKing.getWorld().playSound(eye, Sound.ENTITY_BLAZE_SHOOT, 1.2f, 0.8f);
                     }
                 }
 
+                // Cada 8 segundos: rayos
                 if (ticks % 160 == 0) {
-                    Player target = getNearestPlayer(activeKing.getLocation(), 45);
+                    Player target = getNearestPlayer(activeKing.getLocation(), 55);
                     if (target != null) {
                         target.getWorld().strikeLightning(target.getLocation());
                         Bukkit.broadcast(Component.text("§c§l[REY ZOMBIE] §7¡El cielo responde a mi ira!"));
                     }
                 }
 
-                if (ticks % 400 == 0) {
-                    for (int i = 0; i < 3; i++) {
-                        activeKing.getWorld().spawn(activeKing.getLocation().add(i - 1, 0, 2), Zombie.class);
+                // Cada 18 segundos: invocar 4 zombies adultos
+                if (ticks % 360 == 0) {
+                    for (int i = 0; i < 4; i++) {
+                        activeKing.getWorld().spawn(activeKing.getLocation().add(i - 1, 0, 2), Zombie.class, Zombie::setAdult);
                     }
                 }
             }
@@ -226,17 +287,24 @@ public class BossManager implements Listener {
         if (activeGolem != null && !activeGolem.isDead()) activeGolem.remove();
     }
 
-    private void equipGoldArmor(Zombie z) {
+    private void equipBossGear(Zombie z) {
         EntityEquipment eq = z.getEquipment();
         if (eq == null) return;
         eq.setHelmet(new ItemStack(Material.GOLDEN_HELMET));
         eq.setChestplate(new ItemStack(Material.GOLDEN_CHESTPLATE));
         eq.setLeggings(new ItemStack(Material.GOLDEN_LEGGINGS));
         eq.setBoots(new ItemStack(Material.GOLDEN_BOOTS));
+
+        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+        sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
+        sword.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 2);
+        eq.setItemInMainHand(sword);
+
         eq.setHelmetDropChance(0f);
         eq.setChestplateDropChance(0f);
         eq.setLeggingsDropChance(0f);
         eq.setBootsDropChance(0f);
+        eq.setItemInMainHandDropChance(0f);
     }
 
     private void setScale(LivingEntity entity, double scale) {
@@ -250,6 +318,11 @@ public class BossManager implements Listener {
             attr.setBaseValue(health);
             entity.setHealth(health);
         }
+    }
+
+    private void setFollowRange(LivingEntity entity, double range) {
+        AttributeInstance attr = entity.getAttribute(Attribute.FOLLOW_RANGE);
+        if (attr != null) attr.setBaseValue(range);
     }
 
     private Player getNearestPlayer(Location loc, double radius) {
