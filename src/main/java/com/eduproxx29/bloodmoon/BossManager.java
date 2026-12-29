@@ -369,8 +369,53 @@ public class BossManager implements Listener {
     }
 
     private void equipBossGear(Zombie z) {
-        EntityEquipment eq = z.getEquipment();
+       EntityEquipment eq = z.getEquipment();
         if (eq == null) return;
-return nearest;
+        eq.setHelmet(new ItemStack(Material.GOLDEN_HELMET));
+        eq.setChestplate(new ItemStack(Material.GOLDEN_CHESTPLATE));
+        eq.setLeggings(new ItemStack(Material.GOLDEN_LEGGINGS));
+        eq.setBoots(new ItemStack(Material.GOLDEN_BOOTS));
+
+        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+        sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
+        sword.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 2);
+        eq.setItemInMainHand(sword);
+
+        eq.setHelmetDropChance(0f);
+        eq.setChestplateDropChance(0f);
+        eq.setLeggingsDropChance(0f);
+        eq.setBootsDropChance(0f);
+        eq.setItemInMainHandDropChance(0f);
+    }
+
+    private void setScale(LivingEntity entity, double scale) {
+        AttributeInstance attr = entity.getAttribute(Attribute.SCALE);
+        if (attr != null) attr.setBaseValue(scale);
+    }
+
+    private void setMaxHealth(LivingEntity entity, double health) {
+        AttributeInstance attr = entity.getAttribute(Attribute.MAX_HEALTH);
+        if (attr != null) {
+            attr.setBaseValue(health);
+            entity.setHealth(health);
+        }
+    }
+
+    private void setFollowRange(LivingEntity entity, double range) {
+        AttributeInstance attr = entity.getAttribute(Attribute.FOLLOW_RANGE);
+        if (attr != null) attr.setBaseValue(range);
+    }
+
+    private Player getNearestPlayer(Location loc, double radius) {
+        Player nearest = null;
+        double bestDist = radius * radius;
+        for (Player p : loc.getWorld().getPlayers()) {
+            double d = p.getLocation().distanceSquared(loc);
+            if (d < bestDist) {
+                bestDist = d;
+                nearest = p;
+            }
+        }
+        return nearest;
     }
 }
