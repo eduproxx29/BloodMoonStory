@@ -216,7 +216,45 @@ public class EventManager implements Listener {
         ));
     }
 
-    // SuperDrop diario a las 21:00 con Crónica + Miniboss de 5 bloques
+   // Drop normal cada 30 min con mejor loot
+    public void spawnNormalDrop() {
+        World world = getEventWorld();
+        if (world == null) return;
+
+        int baseX = plugin.getConfig().getInt("boss-arena.x", -753);
+        int baseZ = plugin.getConfig().getInt("boss-arena.z", 109);
+        int x = baseX + random.nextInt(301) - 150;
+        int z = baseZ + random.nextInt(301) - 150;
+        int y = world.getHighestBlockYAt(x, z) + 1;
+
+        Location loc = new Location(world, x, y, z);
+        world.strikeLightningEffect(loc);
+        Block block = loc.getBlock();
+        block.setType(Material.CHEST);
+
+        if (block.getState() instanceof Chest chest) {
+            Inventory inv = chest.getInventory();
+            ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+            sword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS, 3);
+            ItemStack pick = new ItemStack(Material.DIAMOND_PICKAXE);
+            pick.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.EFFICIENCY, 3);
+            pick.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING, 2);
+
+            inv.addItem(sword);
+            inv.addItem(pick);
+            inv.addItem(new ItemStack(Material.GOLDEN_APPLE, 4));
+            inv.addItem(new ItemStack(Material.DIAMOND, 6));
+            inv.addItem(new ItemStack(Material.IRON_INGOT, 24));
+            inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 16));
+            inv.addItem(new ItemStack(Material.ARROW, 48));
+        }
+
+        Bukkit.broadcast(Component.text(
+                "§e§l[DROP] §f¡Suministros con equipo encantado en §aX: " + x + " Y: " + y + " Z: " + z + "§f!"
+        ));
+    }
+
+    // SuperDrop diario con Crónica + Loot épico + 2 Spawners de Zombies
     public void spawnSuperDrop(int bookNumber) {
         World world = getEventWorld();
         if (world == null) return;
@@ -235,46 +273,43 @@ public class EventManager implements Listener {
         if (block.getState() instanceof Chest chest) {
             Inventory inv = chest.getInventory();
             inv.addItem(loreBooks.createBook(bookNumber));
-            inv.addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 1));
-            inv.addItem(new ItemStack(Material.GOLDEN_APPLE, 5));
-            inv.addItem(new ItemStack(Material.DIAMOND, 8));
-            inv.addItem(new ItemStack(Material.IRON_INGOT, 32));
-            inv.addItem(new ItemStack(Material.ARROW, 64));
+
+            ItemStack nSword = new ItemStack(Material.NETHERITE_SWORD);
+            nSword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS, 5);
+            nSword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING, 3);
+            nSword.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.FIRE_ASPECT, 2);
+
+            ItemStack chestplate = new ItemStack(Material.DIAMOND_CHESTPLATE);
+            chestplate.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.PROTECTION, 4);
+            chestplate.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.UNBREAKING, 3);
+
+            inv.addItem(nSword);
+            inv.addItem(chestplate);
+            inv.addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 3));
+            inv.addItem(new ItemStack(Material.VILLAGER_SPAWN_EGG, 2));
+            inv.addItem(new ItemStack(Material.TOTEM_OF_UNDYING, 1));
+            inv.addItem(new ItemStack(Material.DIAMOND_BLOCK, 2));
+            inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
         }
 
-        // Miniboss de ~5 bloques custodiando el SuperDrop
-        world.spawn(loc.clone().add(2, 0, 2), Zombie.class, zombie -> {
-            zombie.customName(Component.text("§5§lGuardián del Sello #" + bookNumber));
-            zombie.setCustomNameVisible(true);
-            AttributeInstance scale = zombie.getAttribute(Attribute.SCALE);
-            if (scale != null) scale.setBaseValue(2.75); // ~5 bloques de altura
-            AttributeInstance hp = zombie.getAttribute(Attribute.MAX_HEALTH);
-            if (hp != null) {
-                hp.setBaseValue(250.0);
-                zombie.setHealth(250.0);
+        // Colocar 2 Spawners de Zombies rodeando el SuperDrop
+        int[][] offsets = {{3, 0}, {-3, 0}};
+        for (int[] off : offsets) {
+            Location sLoc = loc.clone().add(off[0], 0, off[1]);
+            Block spawnerBlock = sLoc.getBlock();
+            spawnerBlock.setType(Material.SPAWNER);
+            if (spawnerBlock.getState() instanceof org.bukkit.block.CreatureSpawner spawner) {
+                spawner.setSpawnedType(org.bukkit.entity.EntityType.ZOMBIE);
+                spawner.setDelay(40);
+                spawner.update();
             }
-            EntityEquipment eq = zombie.getEquipment();
-            if (eq != null) {
-                eq.setHelmet(new ItemStack(Material.IRON_HELMET));
-                eq.setChestplate(new ItemStack(Material.DIAMOND_CHESTPLATE));
-                eq.setLeggings(new ItemStack(Material.IRON_LEGGINGS));
-                eq.setBoots(new ItemStack(Material.IRON_BOOTS));
-                eq.setItemInMainHand(new ItemStack(Material.DIAMOND_SWORD));
-                eq.setHelmetDropChance(0f);
-                eq.setChestplateDropChance(0f);
-                eq.setLeggingsDropChance(0f);
-                eq.setBootsDropChance(0f);
-            }
-            zombie.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1, false, false));
-            zombie.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
-        });
+        }
 
         Bukkit.broadcast(Component.text(
                 "§6§l[SUPERDROP] §e¡Ha caído un §6SuperDrop con la Crónica #" + bookNumber +
-                " §ey un §5Miniboss de 5 bloques §een §fX: " + x + " Y: " + y + " Z: " + z + "§e!"
+                " §erodeado de §4Spawners de Zombies §een §fX: " + x + " Y: " + y + " Z: " + z + "§e!"
         ));
     }
-
     public World getEventWorld() {
         return Bukkit.getWorld(plugin.getConfig().getString("world", "world"));
     }
