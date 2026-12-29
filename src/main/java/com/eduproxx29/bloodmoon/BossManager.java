@@ -371,3 +371,6 @@ public class BossManager implements Listener {
     private void equipBossGear(Zombie z) {
         EntityEquipment eq = z.getEquipment();
         if (eq == null) return;
+return nearest;
+    }
+}
