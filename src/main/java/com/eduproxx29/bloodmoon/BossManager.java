@@ -79,9 +79,9 @@ public class BossManager implements Listener {
                 plugin.getConfig().getDouble("boss-arena.z", 109)
         );
 
-        Location golemLoc = new Location(world,
+       Location golemLoc = new Location(world,
                 plugin.getConfig().getDouble("golem-spawn.x", -868),
-                plugin.getConfig().getDouble("golem-spawn.y", 120),
+                plugin.getConfig().getDouble("golem-spawn.y", 70),
                 plugin.getConfig().getDouble("golem-spawn.z", 246)
         );
 
