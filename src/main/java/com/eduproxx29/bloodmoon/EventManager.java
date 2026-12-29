@@ -243,17 +243,17 @@ public class EventManager implements Listener {
         }
 
         // Miniboss de ~5 bloques custodiando el SuperDrop
-        world.spawn(loc.clone().add(2, 0, 2), Zombie.class, z -> {
-            z.customName(Component.text("§5§lGuardián del Sello #" + bookNumber));
-            z.setCustomNameVisible(true);
-            AttributeInstance scale = z.getAttribute(Attribute.SCALE);
+        world.spawn(loc.clone().add(2, 0, 2), Zombie.class, zombie -> {
+            zombie.customName(Component.text("§5§lGuardián del Sello #" + bookNumber));
+            zombie.setCustomNameVisible(true);
+            AttributeInstance scale = zombie.getAttribute(Attribute.SCALE);
             if (scale != null) scale.setBaseValue(2.75); // ~5 bloques de altura
-            AttributeInstance hp = z.getAttribute(Attribute.MAX_HEALTH);
+            AttributeInstance hp = zombie.getAttribute(Attribute.MAX_HEALTH);
             if (hp != null) {
                 hp.setBaseValue(250.0);
-                z.setHealth(250.0);
+                zombie.setHealth(250.0);
             }
-            EntityEquipment eq = z.getEquipment();
+            EntityEquipment eq = zombie.getEquipment();
             if (eq != null) {
                 eq.setHelmet(new ItemStack(Material.IRON_HELMET));
                 eq.setChestplate(new ItemStack(Material.DIAMOND_CHESTPLATE));
@@ -265,8 +265,8 @@ public class EventManager implements Listener {
                 eq.setLeggingsDropChance(0f);
                 eq.setBootsDropChance(0f);
             }
-            z.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1, false, false));
-            z.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
+            zombie.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1, false, false));
+            zombie.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
         });
 
         Bukkit.broadcast(Component.text(
