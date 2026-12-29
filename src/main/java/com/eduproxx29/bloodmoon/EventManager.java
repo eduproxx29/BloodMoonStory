@@ -184,38 +184,6 @@ public class EventManager implements Listener {
         }
     }
 
-    // Drop normal cada 30 min (sin libro, solo buen loot)
-    public void spawnNormalDrop() {
-        World world = getEventWorld();
-        if (world == null) return;
-
-        int baseX = plugin.getConfig().getInt("boss-arena.x", -753);
-        int baseZ = plugin.getConfig().getInt("boss-arena.z", 109);
-        int x = baseX + random.nextInt(301) - 150;
-        int z = baseZ + random.nextInt(301) - 150;
-        int y = world.getHighestBlockYAt(x, z) + 1;
-
-        Location loc = new Location(world, x, y, z);
-        world.strikeLightningEffect(loc);
-        Block block = loc.getBlock();
-        block.setType(Material.CHEST);
-
-        if (block.getState() instanceof Chest chest) {
-            Inventory inv = chest.getInventory();
-            inv.addItem(new ItemStack(Material.GOLDEN_APPLE, 2));
-            inv.addItem(new ItemStack(Material.IRON_INGOT, 12));
-            inv.addItem(new ItemStack(Material.ARROW, 24));
-            inv.addItem(new ItemStack(Material.COOKED_BEEF, 16));
-            if (random.nextBoolean()) {
-                inv.addItem(new ItemStack(Material.DIAMOND, 2));
-            }
-        }
-
-        Bukkit.broadcast(Component.text(
-                "§e§l[DROP] §f¡Suministros en §aX: " + x + " Y: " + y + " Z: " + z + "§f!"
-        ));
-    }
-
    // Drop normal cada 30 min con mejor loot
     public void spawnNormalDrop() {
         World world = getEventWorld();
