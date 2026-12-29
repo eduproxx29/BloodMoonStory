@@ -1,0 +1,21 @@
+timezone: "America/Lima"
+
+world: "world"
+colossus-spawn:
+  x: -835
+  y: 68
+  z: 111
+
+boss-arena:
+  x: -753
+  y: 66
+  z: 109
+
+golem-spawn:
+  x: -868
+  y: 120
+  z: 246
+
+active: false
+current-day: 0
+books-delivered: 0
