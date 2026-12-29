@@ -116,6 +116,7 @@ public class EventManager implements Listener {
         if (world != null) {
             world.setTime(18000L);
             world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            world.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
             world.setStorm(true);
             world.setThundering(true);
         }
@@ -140,8 +141,9 @@ public class EventManager implements Listener {
         day7Launched = false;
 
         World world = getEventWorld();
-        if (world != null) {
+       if (world != null) {
             world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
+            world.setGameRule(GameRule.DO_WEATHER_CYCLE, true);
             world.setTime(1000L);
             world.setStorm(false);
             world.setThundering(false);
