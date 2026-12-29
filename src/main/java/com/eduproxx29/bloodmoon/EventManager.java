@@ -180,18 +180,23 @@ public class EventManager implements Listener {
         if (block.getState() instanceof Chest chest) {
             Inventory inv = chest.getInventory();
             ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
-            sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 3);
-            ItemStack pick = new ItemStack(Material.DIAMOND_PICKAXE);
-            pick.addUnsafeEnchantment(Enchantment.EFFICIENCY, 3);
-            pick.addUnsafeEnchantment(Enchantment.UNBREAKING, 2);
+            sword.addUnsafeEnchantment(Enchantment.SHARPNESS, 4);
+            sword.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+            sword.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 1);
+
+            ItemStack bow = new ItemStack(Material.BOW);
+            bow.addUnsafeEnchantment(Enchantment.POWER, 4);
+            bow.addUnsafeEnchantment(Enchantment.INFINITY, 1);
+            bow.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
 
             inv.addItem(sword);
-            inv.addItem(pick);
+            inv.addItem(bow);
+            inv.addItem(new ItemStack(Material.BLAZE_ROD, 6));
+            inv.addItem(new ItemStack(Material.ENDER_PEARL, 8));
             inv.addItem(new ItemStack(Material.GOLDEN_APPLE, 4));
-            inv.addItem(new ItemStack(Material.DIAMOND, 6));
-            inv.addItem(new ItemStack(Material.IRON_INGOT, 24));
-            inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 16));
-            inv.addItem(new ItemStack(Material.ARROW, 48));
+            inv.addItem(new ItemStack(Material.DIAMOND, 8));
+            inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 24));
+            inv.addItem(new ItemStack(Material.ARROW, 32));
         }
 
         Bukkit.broadcast(Component.text(
@@ -223,18 +228,30 @@ public class EventManager implements Listener {
             nSword.addUnsafeEnchantment(Enchantment.SHARPNESS, 5);
             nSword.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
             nSword.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 2);
+            nSword.addUnsafeEnchantment(Enchantment.LOOTING, 3);
+            nSword.addUnsafeEnchantment(Enchantment.MENDING, 1);
 
-            ItemStack chestplate = new ItemStack(Material.DIAMOND_CHESTPLATE);
+            ItemStack chestplate = new ItemStack(Material.NETHERITE_CHESTPLATE);
             chestplate.addUnsafeEnchantment(Enchantment.PROTECTION, 4);
             chestplate.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+            chestplate.addUnsafeEnchantment(Enchantment.MENDING, 1);
+
+            ItemStack pick = new ItemStack(Material.NETHERITE_PICKAXE);
+            pick.addUnsafeEnchantment(Enchantment.EFFICIENCY, 5);
+            pick.addUnsafeEnchantment(Enchantment.FORTUNE, 3);
+            pick.addUnsafeEnchantment(Enchantment.UNBREAKING, 3);
+            pick.addUnsafeEnchantment(Enchantment.MENDING, 1);
 
             inv.addItem(nSword);
             inv.addItem(chestplate);
-            inv.addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 3));
+            inv.addItem(pick);
+            inv.addItem(new ItemStack(Material.BLAZE_ROD, 16));
+            inv.addItem(new ItemStack(Material.ENDER_PEARL, 16));
+            inv.addItem(new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 4));
             inv.addItem(new ItemStack(Material.VILLAGER_SPAWN_EGG, 2));
             inv.addItem(new ItemStack(Material.TOTEM_OF_UNDYING, 1));
-            inv.addItem(new ItemStack(Material.DIAMOND_BLOCK, 2));
-            inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 32));
+            inv.addItem(new ItemStack(Material.DIAMOND_BLOCK, 3));
+            inv.addItem(new ItemStack(Material.EXPERIENCE_BOTTLE, 48));
         }
 
         // 4 Spawners súper agresivos rodeando el cofre
